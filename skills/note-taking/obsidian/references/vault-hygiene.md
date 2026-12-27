@@ -45,6 +45,10 @@ The `git rm --cached` step is the one that gets skipped: without it the note sta
 
 - `python3 scripts/check_wikilinks.py <touched notes…>` — must print `broken 0`. Run it over every
   note you edited, including the ones you only touched with a footnote.
+- The checker strips code first: fenced and indented blocks plus inline backticks are not scanned.
+  Without that it reports code as links — a book note with `sh[[ow]]`, `[[x, y]]` or `[[0, 0, 0]]`
+  alone produced 129 of the 147 "broken" hits in one run, while the real count was 18 links in 14
+  notes. A genuine target also has to look like a note name (letters, no `,` `'` `*` `:`).
 - Re-target inbound links to a deleted card at a live note on the same subject (a runbook, a project
   card) instead of just dropping the link; a note with no inbound link becomes an orphan.
 - `git ls-files -z` with `core.quotepath=false` — the plain form escapes Cyrillic paths and makes

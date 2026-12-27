@@ -68,3 +68,33 @@ than editing the old rows.
 - `tasks.md` — one dated entry, plus an open item for anything only the owner can decide.
 - Grep for the removed names (`for k in <names>; do grep -rl --include='*.md' "$k" . ; done`) and
   report the scale of legacy mentions instead of mass-rewriting legacy notes.
+
+## 4. Dead references inside the library itself
+
+The mirror is a copy, so a stale reference inside any `SKILL.md` ships twice. After the sync, audit
+the library for references to skills that no longer exist and for skill paths that do not resolve:
+
+```bash
+python3 "$HERMES_HOME/skills/note-taking/obsidian/scripts/check_skill_refs.py"   # expect 0 hits
+```
+
+- Edit the SOURCE file (`$HERMES_HOME/skills/...`), then rsync again and commit both repos — a patch
+  applied only to the mirror is overwritten by the next sync.
+- Verify a fix with the same script, not by eye; then commit the mirror in its own slice.
+
+Pitfalls:
+
+- A plain `grep` for every archived skill name is mostly noise: ordinary words and format names
+  (`pdf`, `docx`, `xlsx`, `box`, `linear`, `notion`, `sketch`, `outlines`, `pixel-art`,
+  `computer-use`) match hundreds of times across the Claude Code corpus. Count a hit only when it is
+  written as a reference: `related_skills: [...]`, `skills/<cat>/<name>/`, `` `name` skill `` /
+  `` skill `name` ``, `load|use|see `name` `.
+- Relative `skills/<name>/SKILL.md` strings inside `claude-code/cc-*` describe the upstream plugin
+  layout, not this library — leave them.
+- An absolute `~/.hermes/skills/<name>/...` path breaks silently when the skill lives in a category:
+  it must carry it (`~/.hermes/skills/productivity/maps/scripts/...`). Validate every absolute path
+  reference, not only the skill names.
+- Point a fixed reference at something that exists in the active set (`requesting-code-review` →
+  `cc-code-review`, `github-auth` → the `github` skill's `references/auth.md`,
+  `ocr-and-documents` → `cc-pdf`); a sibling reference file (`references/pr-workflow.md`) is better
+  than naming a skill that never shipped.

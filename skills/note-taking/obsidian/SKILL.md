@@ -63,6 +63,11 @@ Refreshing the skills data means the mirror repository too: `references/skills-m
 rsync command with its exclusion list, the verification diff, the README rules and the vault notes
 that move together with it.
 
+After the sync, audit the library itself with `scripts/check_skill_refs.py` (expect 0 hits): a stale
+reference inside a `SKILL.md` or an absolute `~/.hermes/skills/<name>/...` path missing its category
+ships twice — source and mirror. Fix the source file, rsync again, commit both.
+
+
 ## Deprecations and stale references
 
 A "refresh the data" request is not finished when only the indexes are rewritten: the vault keeps
@@ -78,6 +83,9 @@ procedures that no longer ship, paths to deleted modules).
   keeps it tracked and the note resurrects on every clone; `.trash/` belongs in `.gitignore`.
 - Re-target inbound links to a live note on the same subject, then run
   `scripts/check_wikilinks.py` over every note you touched and expect `broken 0`.
+- The cleanup covers BOTH repositories: the vault notes and the skill library (and therefore the
+  `hermes-skills` mirror). Audit the library with `scripts/check_skill_refs.py` in the same task —
+  "refresh the data" read as "rewrite the indexes" gets sent back for a second pass.
 
 Full procedure and the reasoning: `references/vault-hygiene.md`.
 
