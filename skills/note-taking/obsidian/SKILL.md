@@ -46,6 +46,19 @@ per-category tables, then replace the "Статистика" and "Реестр �
 keeping the header and the "Обновление реестра" / "Связи" tail. State both numbers (files counted vs
 names in `skills_list()`) when they differ.
 
+Pitfalls found while rebuilding:
+
+- The script's stats table does not know the "Из них в `claude-code`" and "Имён в `skills_list()`"
+  rows — add them by hand after pasting.
+- `.archive/` is inflated by snapshot backups (`parity-*.` holds a full copy of the library): report
+  the split, e.g. "175 файлов, из них 102 — снимок", instead of quoting the raw count as retired
+  skills.
+- Before writing that a skill is gone, check the other profiles
+  (`$HERMES_HOME/profiles/<name>/skills`) and `$HERMES_HOME/backups/`: a skill missing from the
+  default library often lives in `maximus`/`shifu`, not in `.archive/`.
+- Verify wikilinks of a rewritten MOC with `git -c core.quotepath=false ls-files -z '*.md'` (plain
+  `git ls-files` escapes Cyrillic paths and every link looks broken).
+
 ## Vault path
 
 Use a known or resolved vault path before calling file tools.
