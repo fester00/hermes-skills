@@ -1,6 +1,6 @@
 ---
 name: github
-description: Use when working with GitHub repositories, issues, pull requests, reviews, or auth via the gh CLI.
+description: "GitHub via gh CLI: PRs, issues, reviews, repos, auth."
 version: 2.0.0
 author: Ben Barclay (benbarclay), Hermes Agent
 license: MIT
@@ -9,7 +9,7 @@ metadata:
   hermes:
     tags: [github, gh, git, pull-requests, issues, code-review, repos, auth, ci]
     category: software-development
-    related_skills: [codebase-inspection]
+    related_skills: [codebase-inspection, requesting-code-review]
 ---
 
 # GitHub
@@ -54,9 +54,3 @@ Supporting assets: `scripts/gh-env.sh` + `scripts/git-credential-token.py`
 - The workflow's own reference file defines done for that task.
 - Cross-cutting: every claim about remote state (CI, merge, release,
   issue state) is backed by a fresh `gh` read, never memory.
-
-## Related
-
-The umbrella router is `github/github-workflows` — it walks the whole lifecycle (auth → repo →
-issues → PR → review) and links the granular skills. Use it when the task spans several stages;
-use this skill's references when you need depth (API cheatsheet, CI failures, commit style).

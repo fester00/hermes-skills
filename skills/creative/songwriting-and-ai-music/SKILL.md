@@ -1,6 +1,6 @@
 ---
 name: songwriting-and-ai-music
-description: Use when writing a song or AI music prompt. Covers structure, rhyme, meter, and Suno-style generation rules.
+description: "Songwriting craft and Suno AI music prompts."
 version: 1.0.0
 author: Teknium (teknium1), Hermes Agent
 license: MIT

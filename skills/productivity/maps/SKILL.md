@@ -1,6 +1,6 @@
 ---
 name: maps
-description: Use when a request involves geocoding, nearby places, routing, distances, or timezones.
+description: "Geocode, POIs, routes, timezones via OpenStreetMap/OSRM."
 version: 1.2.0
 author: Mibayy
 license: MIT
@@ -10,6 +10,7 @@ metadata:
     tags: [maps, geocoding, places, routing, distance, directions, nearby, location, openstreetmap, nominatim, overpass, osrm]
     category: productivity
     requires_toolsets: [terminal]
+    supersedes: [find-nearby]
 ---
 
 # Maps Skill
@@ -19,7 +20,7 @@ categories, zero dependencies (Python stdlib only), no API key required.
 
 Data sources: OpenStreetMap/Nominatim, Overpass API, OSRM, TimeAPI.io.
 
-This skill supersedes the earlier single-purpose nearby-search skill — all of its
+This skill supersedes the old `find-nearby` skill — all of find-nearby's
 functionality is covered by the `nearby` command below, with the same
 `--near "<place>"` shortcut and multi-category support.
 

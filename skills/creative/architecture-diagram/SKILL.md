@@ -1,6 +1,6 @@
 ---
 name: architecture-diagram
-description: Use when drawing system or cloud architecture. Generate dark-themed standalone HTML diagrams with inline SVG.
+description: "Dark-themed SVG architecture/cloud/infra diagrams as HTML."
 version: 1.0.0
 author: Cocoon AI (hello@cocoon-ai.com), ported by Hermes Agent
 license: MIT
@@ -9,7 +9,7 @@ platforms: [linux, macos, windows]
 metadata:
   hermes:
     tags: [architecture, diagrams, SVG, HTML, visualization, infrastructure, cloud]
-    related_skills: [excalidraw]
+    related_skills: [concept-diagrams, excalidraw]
 ---
 
 # Architecture Diagram Skill

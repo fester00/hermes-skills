@@ -1,6 +1,6 @@
 ---
 name: teams-meeting-pipeline
-description: Use when the user asks about Microsoft Teams meeting summaries, transcripts, Graph subscriptions, or pipeline operations.
+description: Teams meeting summaries, job replay, Graph subscriptions.
 version: 1.1.0
 author: Hermes Agent + Teknium
 license: MIT

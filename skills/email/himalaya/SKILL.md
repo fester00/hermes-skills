@@ -1,6 +1,6 @@
 ---
 name: himalaya
-description: Use when managing email from the terminal. Configure and use the Himalaya CLI for IMAP, SMTP, and mail commands.
+description: "Himalaya CLI: IMAP/SMTP email from terminal."
 version: 1.1.0
 author: community
 license: MIT
