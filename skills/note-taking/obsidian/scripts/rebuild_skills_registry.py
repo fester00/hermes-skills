@@ -21,7 +21,7 @@ FM = re.compile(r"^---\n(.*?)\n---", re.S)
 
 # Human labels for categories seen in this vault; unknown ones print as-is.
 RU = {
-    "claude-code": "claude-code (плагин: cc-*, evo-*, storybook/non-storybook)",
+    "claude-code": "claude-code (набор Claude Code: cc-*, evo-*, storybook/non-storybook)",
     "creative": "Творчество / Дизайн",
     "productivity": "Продуктивность",
     "software-development": "Разработка",
