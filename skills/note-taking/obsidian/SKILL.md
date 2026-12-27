@@ -59,6 +59,28 @@ Pitfalls found while rebuilding:
 - Verify wikilinks of a rewritten MOC with `git -c core.quotepath=false ls-files -z '*.md'` (plain
   `git ls-files` escapes Cyrillic paths and every link looks broken).
 
+Refreshing the skills data means the mirror repository too: `references/skills-mirror-sync.md` has the
+rsync command with its exclusion list, the verification diff, the README rules and the vault notes
+that move together with it.
+
+## Deprecations and stale references
+
+A "refresh the data" request is not finished when only the indexes are rewritten: the vault keeps
+asserting things that stopped existing (cards for skills removed from the library, runbooks citing
+procedures that no longer ship, paths to deleted modules).
+
+- Inventory them with counts, then ASK the owner how to treat them — `clarify` with 2–4 concrete
+  options. Deletion, archiving and mass renames are owner-consent territory in `AGENTS.md`.
+- Dated artifacts (audits, cleanup logs, date-named plans) stay as written; add one line at the
+  citation instead. Live notes (MOC, runbooks, cards, `tasks.md`) are rewritten to fact in place,
+  naming what replaced the removed thing.
+- Deleting a note is `git mv` into `.trash/` **plus** `git rm -r --cached .trash` — the move alone
+  keeps it tracked and the note resurrects on every clone; `.trash/` belongs in `.gitignore`.
+- Re-target inbound links to a live note on the same subject, then run
+  `scripts/check_wikilinks.py` over every note you touched and expect `broken 0`.
+
+Full procedure and the reasoning: `references/vault-hygiene.md`.
+
 ## Vault path
 
 Use a known or resolved vault path before calling file tools.

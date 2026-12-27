@@ -8,7 +8,7 @@ platforms: [linux, macos]
 metadata:
   hermes:
     tags: [system-prompts, claude-code, codex, research, sourcing, prompt-engineering]
-    related_skills: [autonomous-coding-agents, code-quality-gates]
+    related_skills: [hermes-agent, cc-skill-creator]
 ---
 
 # Harness Prompt Harvesting
