@@ -34,11 +34,11 @@ skills/
 ├── autonomous-ai-agents/     # 3: hermes-agent, claude-code, codex
 ├── claude-code/              # 65: набор Claude Code — cc-* (61) + evo-* (4)
 ├── creative/                 # 11
-├── devops/                   # 4
+├── devops/                   # 5
 ├── email/                    # 2
 ├── media/                    # 1: youtube-content
 ├── note-taking/              # 1: obsidian
-├── productivity/             # 7
+├── productivity/             # 8
 ├── research/                 # 4
 ├── social-media/             # 1: xurl
 ├── software-development/     # 5
@@ -60,13 +60,13 @@ skills/<category>/<skill-name>/
 
 | Метрика | Значение |
 |---------|----------|
-| Всего активных навыков | 109 |
+| Всего активных навыков | 111 |
 | Категорий | 13 |
-| Файлов внутри навыков (SKILL.md + справочники + скрипты) | 779 |
-| Каталогов references / scripts / templates / examples | 55 |
+| Файлов внутри навыков (SKILL.md + справочники + скрипты) | 790 |
+| Каталогов references / scripts / templates / examples | 57 |
 | В архиве (`.archive/`, только локально, в репозиторий не попадает) | 175 файлов SKILL.md, из них 102 — снимок `parity-20261126` |
 
-Цифры на 2026-12-27. `skills_list()` в Hermes показывает 105 имён — часть
+Цифры на 2026-12-31. `skills_list()` в Hermes показывает 107 имён — часть
 вложенных и плагинных навыков он не выводит.
 
 ## 🔥 Ключевые навыки
