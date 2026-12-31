@@ -135,6 +135,14 @@ await r.send_key_command("KEYCODE_HOME") / send_text("…") / send_launch_app_co
    В видеоплеерах дамп пуст (нет текстовых нод) — это норма, не ошибка.
    там ориентируйся по `dumpsys`/состоянию приложения, а не по картинке. Заранее предупреди владельца.
 
+## Запуск конкретного ролика YouTube TV
+
+- Схема `vnd.youtube:<id>` на TCL молча не переключает ролик (остаётся то, что играло). Работает https-URL через ShellActivity:
+  `am start -n com.google.android.youtube.tv/com.google.android.apps.youtube.tv.activity.ShellActivity -a android.intent.action.VIEW -d "https://www.youtube.com/watch?v=<id>"`.
+- Активность под такой intent найдёшь без угадывания: `cmd package query-activities -a android.intent.action.VIEW -d "https://www.youtube.com/watch?v=<id>"`.
+- Что реально играет — видно в `dumpsys media_session | grep -E "PlaybackState|metadata:"` (или в `tv_status.py`: `PLAYING '<title>' <artist>` с позицией). Во время воспроизведения `screencap` чёрный — проверяй по media_session, а не по картинке.
+- На экране выбора аккаунта YouTube `uiautomator` пуст — жми по координатам (на 1920×1080 «Войти как гость» ≈ `958 778`).
+
 ## Чего нет
 
 - ADB-путь закрыт, пока владелец не включит в «Для разработчиков» хотя бы «Отладка по USB»
