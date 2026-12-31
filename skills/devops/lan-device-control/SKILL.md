@@ -128,7 +128,11 @@ await r.send_key_command("KEYCODE_HOME") / send_text("…") / send_launch_app_co
 5. После `adb connect`: `adb shell pm list packages`, `adb shell monkey -p <pkg> 1` (или
    `am start -n <pkg>/<activity>`), `adb exec-out screencap -p > shot.png`,
    `adb shell input keyevent KEYCODE_HOME`.
-6. Защищённый контент (онлайн-кинотеатры, Netflix) через `screencap` идёт чёрным кадром из-за DRM-флага:
+6. Защищённый контент (онлайн-кинотеатры, Netflix) через `screencap` идёт чёрным кадром из-за DRM-флага,
+   а в самом плеере `screencap` вообще возвращает 0 байт — там ориентируйся по `dumpsys`/логам.
+7. Клик по надписи, а не по координатам: `uiautomator dump /sdcard/ui.xml` + `cat` даёт XML с `bounds` и
+   `text`, тап — `input tap cx cy` по центру `bounds` (обёртка `tv_ui.py ls|click` в проекте).
+   В видеоплеерах дамп пуст (нет текстовых нод) — это норма, не ошибка.
    там ориентируйся по `dumpsys`/состоянию приложения, а не по картинке. Заранее предупреди владельца.
 
 ## Чего нет
