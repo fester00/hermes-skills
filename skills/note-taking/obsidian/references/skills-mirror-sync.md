@@ -94,7 +94,20 @@ Pitfalls:
 - An absolute `~/.hermes/skills/<name>/...` path breaks silently when the skill lives in a category:
   it must carry it (`~/.hermes/skills/productivity/maps/scripts/...`). Validate every absolute path
   reference, not only the skill names.
-- Point a fixed reference at something that exists in the active set (`requesting-code-review` →
-  `cc-code-review`, `github-auth` → the `github` skill's `references/auth.md`,
-  `ocr-and-documents` → `cc-pdf`); a sibling reference file (`references/pr-workflow.md`) is better
-  than naming a skill that never shipped.
+- Point a fixed reference at something that exists in the active set; a sibling reference file
+  (`references/pr-workflow.md`) is better than naming a skill that never shipped. Mapping that
+  covers the common cases: `requesting-code-review` → `cc-code-review`, `code-quality-gates` →
+  `cc-code-review` / `cc-verify` / `cc-security-review`, `ocr-and-documents` / `pdf` → `cc-pdf`,
+  `docx` / `xlsx` → `cc-docx` / `cc-xlsx`, `google-workspace` → `cc-google-workspace`, `sketch` /
+  `excalidraw` / `concept-diagrams` → `cc-artifact-diagramming`, `five-stages` → `evo-plan-mode` +
+  `evo-orchestrator`, `github-auth` → the `github` skill's `references/auth.md`.
+- When no live equivalent exists, DROP the name from `related_skills` (leave `[]`) and say so in a
+  body line if the mention carries meaning — a dangling name is exactly what the audit hunts.
+- `related_skills` in the frontmatter drifts silently: a skill archived months ago stays listed and
+  nothing fails at load time. Sweep it in the same pass as the body mentions, not as cosmetics.
+- Run the checker with the previous mirror revision to catch names that really were ours:
+  `check_skill_refs.py --prev-mirror <mirror> --rev <sha>` (the pre-sync commit). Without it the
+  dead set is archive-only and a skill dropped from the active library is missed.
+- Two things are NOT stale references: names that exist only in the ported `claude-code/` corpus
+  (`excalidraw`, `blogwatcher`, `rss-feeds`, `grounded-citations`, `subagent-driven-development` —
+  upstream wording quoted verbatim) and `...` placeholders inside documentation paths.

@@ -70,6 +70,14 @@ ls page-*.jpg   # then Read the images
 
 Legacy `.doc` files must be converted first: `python scripts/office/soffice.py --headless --convert-to docx file.doc`.
 
+When LibreOffice is not installed on the host, read the `.doc` (Word 97–2003 / OLE2) without it:
+`python scripts/extract_doc.py file.doc -o out.txt` — walks the piece table and decodes cp1251 /
+UTF-16 runs (needs only `olefile`: `"$HERMES_HOME/hermes-agent/venv/bin/pip" install --quiet olefile`).
+To BUILD a `.docx` on such a host (no `soffice`, no `pandoc`, no `docx` npm): `pip install python-docx`
+into the agent venv and compose with `docx.Document` — styles, a table for party requisites and a page
+break for appendices are enough for a contract; there is no renderer to look at the result, so verify
+by reading the paragraphs back out and asserting the key clauses are present.
+
 ```bash
 python3 -c "import sys,zipfile; zipfile.ZipFile(sys.argv[1]).extractall('unpacked')" doc.docx   # not unzip, which restores symlinks — docx from external parties is untrusted
 python scripts/merge_runs.py unpacked/   # coalesce fragmented runs so text is findable

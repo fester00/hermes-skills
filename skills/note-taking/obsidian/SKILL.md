@@ -65,7 +65,9 @@ that move together with it.
 
 After the sync, audit the library itself with `scripts/check_skill_refs.py` (expect 0 hits): a stale
 reference inside a `SKILL.md` or an absolute `~/.hermes/skills/<name>/...` path missing its category
-ships twice — source and mirror. Fix the source file, rsync again, commit both.
+ships twice — source and mirror. Fix the source file, rsync again, commit both. That includes the
+`related_skills:` frontmatter list: repoint every archived name at a live skill (mapping and the
+script's false positives are in `references/skills-mirror-sync.md`).
 
 
 ## Deprecations and stale references
@@ -86,6 +88,14 @@ procedures that no longer ship, paths to deleted modules).
 - The cleanup covers BOTH repositories: the vault notes and the skill library (and therefore the
   `hermes-skills` mirror). Audit the library with `scripts/check_skill_refs.py` in the same task —
   "refresh the data" read as "rewrite the indexes" gets sent back for a second pass.
+- The sweep also covers skill PATHS, COUNTS and bare mentions inside notes: a
+  `~/.hermes/skills/<cat>/<name>/...` string, a per-profile table or a "в библиотеке N навыков" line
+  rots silently when the library changes, and a live note that says "навык `x` …" with no
+  archive/profile marker reads as if the skill were still loaded. Run
+  `scripts/check_vault_skill_refs.py` (expect 0 dead paths and 0 unmarked mentions) and recount every
+  profile from disk before quoting numbers. "Навыка нет нигде" is only true after checking the
+  profiles AND each profile's own archive (`profiles/<name>/skills/.archive/<skill>/`). Commands and
+  the where-does-it-really-live table: `references/vault-hygiene.md`.
 
 Full procedure and the reasoning: `references/vault-hygiene.md`.
 

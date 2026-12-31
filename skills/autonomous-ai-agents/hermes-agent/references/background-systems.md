@@ -41,6 +41,16 @@ the `cronjob` tool, the `hermes cron` CLI (`list`, `add`, `edit`,
   `skip_memory=True` by default, and cron deliveries are framed with a
   header/footer instead of being mirrored into the target gateway
   session (keeps role alternation intact).
+- **Outputs live on disk — read them instead of re-deriving the run.**
+  Job definitions are in `$HERMES_HOME/cron/jobs.json` (a dict; the job list
+  is under `jobs`, so iterating the parsed object directly yields strings);
+  each job carries `name`, `schedule`, `enabled`, `last_run_at`,
+  `last_status`, `next_run_at`, `origin`. Every run's transcript is
+  `$HERMES_HOME/cron/output/<job-id>/<YYYY-MM-DD_HH-MM-SS>.md` with the
+  prompt and the delivered response. When the user quotes a cron message
+  ("крон пишет, доступно обновление"), open the newest file for that job
+  first: it says exactly what the run reported. Then verify those facts
+  live — the report is a snapshot from `last_run_at`, hours or days old.
 
 User docs: https://hermes-agent.nousresearch.com/docs/user-guide/features/cron
 
