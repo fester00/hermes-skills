@@ -14,7 +14,8 @@ metadata:
 Before claiming a self-hosted service "works": an endpoint behind Tailscale Funnel or nginx, a webhook
 skill answering a cloud provider (Yandex Dialogs), or a cron-monitored service that reports itself
 healthy. Also when a watchdog log says the public path is down and the real question is whether that
-is an outage or a blind self-probe.
+is an outage or a blind self-probe. For the skill side of a Yandex Dialogs webhook (what the protocol
+allows response-wise, voice/prompt tuning, profanity masking) see `yandex-dialogs-skill`.
 
 # Verifying a self-hosted endpoint
 
@@ -32,6 +33,13 @@ the handler and the public path have to be exercised separately.
 5. **Outside-in probe**: from a vantage point that is not this host (see pitfalls).
 6. **End-to-end request**: replay a realistic payload through the same path the real caller uses —
    a token proxy or the public URL — and read the answer body, not just the status code.
+7. **Changed a setting? Prove the live process has it.** An env-driven value (model id, allowlist
+   path, timeout) is read once at start: editing the `EnvironmentFile` changes nothing until the unit
+   is restarted, and the file is not evidence. After `systemctl restart <unit>` read it back out of
+   the running process and the app:
+   `tr '\0' '\n' < /proc/$(systemctl show -p MainPID --value <unit>)/environ | grep <VAR>` plus the
+   `/health` field naming the model, then replay the end-to-end request and check the request log's
+   latency (`ms=`) has not blown past the provider's timeout budget. Leave the fallback value as it was.
 
 ## Pitfalls
 
@@ -59,6 +67,9 @@ the handler and the public path have to be exercised separately.
   the allowlist refusal — that is the gate working, not a broken skill. Copy the real fixture from the
   project (`tests/fixtures/dialogs_request.json`) instead of inventing the shape; the allowlist file
   holds raw ids (hashed in this install) — take the first non-comment line rather than guessing.
+- **Don't judge model/tag availability by `/api/tags`.** An OpenAI-compatible gateway can serve an
+  id it never lists there (cloud or pinned tags such as `model:1214-cloud`); decide with a one-shot
+  completion call (`/v1/chat/completions`, `max_tokens` small) instead of declaring the model absent.
 - **A skill can be archived while its service is alive.** Missing from the default skill library means
   nothing about the running system; check the process/port, not the skill dir. Full architecture notes
   live in the vault, not here.

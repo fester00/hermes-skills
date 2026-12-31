@@ -65,6 +65,12 @@ than editing the old rows.
 - `Operations/MOC — Skills.md` — category table, key skills, a "чего больше нет" section for skills
   removed from the default profile (with where they went) instead of silently dropping them.
 - `Operations/Skills/Hermes Skills Repository.md` — mirror stats + real section list.
+- Counter-bearing lines live in more places than the registry: `Operations/MOC — Skills.md` (category
+  table and the profile table), `Operations/Runbooks/Master Ugwai — Operating Instructions.md`
+  ("В `default` сейчас N активных навыков"), `Operations/Runbooks/Hermes — профили и синхронизация
+  библиотек.md` (per-profile counts + mirror row) and the mirror `README.md` (skills / files /
+  references-dirs / `skills_list()` numbers). After the curator adds or retires skills, recount from
+  disk and sweep all of them in the same commit — `skills_list()` usually lags the file count.
 - `tasks.md` — one dated entry, plus an open item for anything only the owner can decide.
 - Grep for the removed names (`for k in <names>; do grep -rl --include='*.md' "$k" . ; done`) and
   report the scale of legacy mentions instead of mass-rewriting legacy notes.

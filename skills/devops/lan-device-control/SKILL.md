@@ -1,0 +1,115 @@
+---
+name: lan-device-control
+description: "Use when discovering or controlling devices on the LAN."
+version: 1.0.0
+author: Hermes Agent
+license: MIT
+metadata:
+  hermes:
+    tags: [lan, mdns, chromecast, android-tv, cast, dlna, adb]
+    related_skills: [self-hosted-endpoint-verification]
+---
+
+## When to Use
+
+Вопрос «можешь добраться до моего телевизора / колонки / приставки» или нужно узнать, что вообще
+висит в локальной сети и что из этого управляемо. Дальше — Cast/Android TV, DIAL, ADB, mDNS.
+Не про проброс своих сервисов наружу (это `self-hosted-endpoint-verification`) и не про роутер:
+его настройки без явной просьбы владельца не трогаем, только читаем ARP/соседей.
+
+# Устройства в LAN: найти и управлять
+
+## 1. Разведка (без nmap/avahi)
+
+Не полагайся на наличие `nmap`/`avahi-browse`/`adb` — их обычно нет. Разведка собирается из трёх
+дешёвых источников, каждый в отдельном вызове:
+
+1. `ip -4 addr show` + `ip neigh show` — своя сеть и уже известные соседи (ARP).
+2. Скан портов по подсети: `scripts/lan_scan.py` (чистый stdlib, /24 за ~20 с). Опорные порты:
+   `8008`/`8009` Chromecast HTTP/Cast v2, `7000` AirPlay, `6466`/`6467` Android TV Remote v2,
+   `5555` ADB, `1900` UPnP, `8060` Roku ECP, `36669` Samsung, `80`/`443`/`8080` веб-морды.
+3. mDNS через `zeroconf` (он же зависимость `pychromecast`): браузер по `_googlecast._tcp.local` и
+   `_androidtvremote2._tcp.local` даёт **настоящий порт из SRV** и TXT-поля (`fn` friendly name,
+   `md` модель). Порт Remote v2 не угадывай — у Android TV он бывает `6466`, а не `64667` из примеров.
+
+Идентификация найденного:
+
+- `http://<ip>:8008/setup/eureka_info?params=detail` → `name`, `ip_address`, версия Cast-стека;
+- `http://<ip>:8008/ssdp/device-desc.xml` → `<friendlyName>`, `<modelName>`, `<manufacturer>`.
+
+Имя в сети даёт владелец устройства и оно бывает «своё» (не по модели), а похожих устройств в LAN
+может быть несколько — ищи по friendlyName, проверяй `manufacturer`/`modelName`, не цепляйся за
+первое попавшееся с портом 8008.
+
+## 2. Управление по Cast v2 (привязка не нужна)
+
+`pychromecast` ставь в **отдельное venv проекта**, не в venv Hermes.
+
+```python
+casts, browser = pychromecast.get_chromecasts(timeout=8)
+cast = next(c for c in casts if c.cast_info.friendly_name == "<имя>")
+cast.wait(timeout=10)              # обязательно ДО любого действия
+cast.set_volume(0.3); cast.set_volume_muted(False)
+cast.start_app("233637DE")         # YouTube; id приложений — Cast app id, не package
+cast.quit_app()
+cast.play_media(url, "video/mp4")
+cast.media_controller.play() / .pause() / .stop()
+pychromecast.discovery.stop_discovery(browser)
+```
+
+- В `pychromecast` 14.x адрес/имя/модель лежат в `cast.cast_info` (`friendly_name`, `host`, `port`,
+  `model_name`, `manufacturer`) — `cast.host` больше нет.
+- Без `cast.wait(timeout=10)` до первого действия ловится `NotConnected: Chromecast … is connecting`:
+  `get_chromecasts()` возвращает объект, у которого сокет ещё не поднят.
+- Громкость, mute, запуск приложений и `play_media` работают **без всякой привязки** — начинай с них.
+- После каждого действия перечитывай статус (`cast.status`, `c.media_controller.status`, `c.is_idle`)
+  и показывай пользователю факт, а не намерение.
+
+## 3. Пульт (Android TV Remote v2)
+
+Нужна однократная PIN-привязка, поэтому **спроси владельца, у телевизора ли он**, прежде чем её начинать:
+запуск пейринга рисует диалог с кодом на экране.
+
+```python
+from androidtvremote2 import AndroidTVRemote
+r = AndroidTVRemote("hermes-agent", "cert.pem", "key.pem", host, api_port=6466, pair_port=6467)
+await r.async_generate_cert_if_missing()
+await r.async_start_pairing()          # на экране ТВ 6-значный код
+await r.async_finish_pairing(code)     # сертификат оставляем в certs/ проекта
+await r.async_connect()
+await r.send_key_command("KEYCODE_HOME") / send_text("…") / send_launch_app_command(pkg)
+```
+
+До привязки любое подключение отдаёт `InvalidAuth — Need to pair again`; это не поломка сети.
+
+- Код на экране ТВ **шестизначный буквенно-цифровой** (hex, напр. `9C90E2`), а не шестизначный цифровой:
+  фильтровать `isdigit()` нельзя — принимай 6 любых alnum и апгрейди до верхнего регистра.
+- Сессия пейринга живёт в том же процессе: `async_start_pairing()` без последующего
+  `async_finish_pairing(code)` в том же запуске бесполезна — код, введённый после перезапуска скрипта,
+  не примется (на ТВ появится новый). Поэтому держи процесс живым (фоновый скрипт, ждущий код в файле
+  `pair_code.txt`), а не двумя отдельными запусками.
+- В `androidtvremote2` 1.5.x `send_key_command`, `send_text`, `send_launch_app_command` — **синхронные**
+  (не корутины): `await` даёт `TypeError: 'NoneType' object can't be awaited`. Async там только
+  `async_connect`, `async_start_pairing`, `async_finish_pairing`, `async_get_name_and_mac`.
+Ключи: `KEYCODE_DPAD_*`, `KEYCODE_DPAD_CENTER`, `KEYCODE_BACK`, `KEYCODE_HOME`, `KEYCODE_VOLUME_*`,
+`KEYCODE_POWER`, `KEYCODE_MEDIA_PLAY_PAUSE`, `KEYCODE_MENU`.
+
+## Чего нет
+
+- ADB (5555) на Android TV закрыт по умолчанию — включается только «Отладкой по сети» в меню
+  разработчика на самом телевизоре, руками владельца; до тех пор устанавливать APK и лезть в файлы нельзя.
+- Скриншот/видео экрана через Cast-канал не отдаётся; открытый порт AirPlay не означает управляемость.
+- Параметры конкретного устройства (IP, uuid, порты, статус привязки) в скилл не пиши — держи их в заметке
+  vault (у владельца — `02 - Areas/System Environment/`), а в проекте — короткий README с командами.
+
+## Pitfalls
+
+- Сервисы и пульты запускай как отдельный маленький проект в `/mnt/data/natan-storage/<name>` со своим
+  `.venv` и скриптами (`tv_status.py`, `tv_remote.py` рядом с `README.md`) — их потом удобно переиспользовать
+  и цитировать одной строкой.
+- Процессы, которые должны жить долго, из Hermes поднимай `terminal(background=true)`; `nohup`/`&` в
+  foreground-команде блокирует guard.
+- Действия на устройстве видны людям (запуск приложения, громкость, диалог пейринга): для теста
+  возьми безобидное действие и верни состояние назад (`start_app` → `quit_app`), а не крути громкость наугад.
+- Порт и имя службы в mDNS-ответе — источник истины; хардкод номера порта из чужого примера ломает
+  подключение молча (connection refused выглядит как «устройство не поддерживает»).
